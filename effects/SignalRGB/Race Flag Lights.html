@@ -1,0 +1,102 @@
+<head>
+  <title>Race Flag Lights</title>
+  <meta description="Shows race flags from SimHub on your lighting: yellow, blue, green, white, black, red, chequered and more. Needs the Race Flag RGB plugin running in SimHub. Set your idle colour and everything else on the Race Flag RGB page in SimHub."/>
+  <meta publisher="Race Flag RGB" />
+</head>
+
+<body style="margin: 0; padding: 0; background: #000;">
+  <canvas id="exCanvas" width="320" height="200"></canvas>
+</body>
+
+<script>
+  // The Race Flag RGB plugin rewrites this file with the current flag whenever it changes,
+  // and SignalRGB reloads it straight away. (SignalRGB blocks effects from reaching this PC
+  // over the network, so the flag is built in rather than fetched.)
+  var state = {{STATE_JSON}};
+
+  var canvas = document.getElementById("exCanvas");
+  var ctx = canvas.getContext("2d");
+  var W = 320, H = 200;
+  var start = performance.now();
+
+  function hexToRgb(hex) {
+    var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || "");
+    return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [0, 0, 0];
+  }
+
+  function mix(a, b, t) {
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
+
+  function scale(c, k) { return [c[0] * k, c[1] * k, c[2] * k]; }
+
+  function css(c) {
+    return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")";
+  }
+
+  function fill(c) { ctx.fillStyle = css(c); ctx.fillRect(0, 0, W, H); }
+
+  function drawIdle(now) {
+    // Set on the Race Flag RGB page in SimHub and sent with every state.
+    var colour = state.idleColor || "#00BBFF";
+    var style = state.idleStyle || "Breathing";
+    var speed = state.idleSpeed || 30;
+    var c = hexToRgb(colour);
+    if (style === "Off") { fill([0, 0, 0]); return; }
+    if (style === "Breathing") {
+      var k = 0.25 + 0.75 * (Math.sin(now / 1000 * Math.PI * 2 * (speed / 100)) * 0.5 + 0.5);
+      c = scale(c, k);
+    }
+    fill(c);
+  }
+
+  function drawFlag(now) {
+    var t = (now - start) / 1000;
+    var hz = state.hz || 1;
+    var k = Math.max(0.1, Math.min(1, (state.brightness || 100) / 100));
+    var c1 = scale(hexToRgb(state.c1), k);
+    var c2 = scale(hexToRgb(state.c2), k);
+    var phase = (t * hz) % 1;
+
+    switch (state.mode) {
+      case "off":
+        fill([0, 0, 0]);
+        break;
+      case "solid":
+        fill(c1);
+        break;
+      case "flash":
+        fill(phase < 0.5 ? c1 : c2);
+        break;
+      case "pulse":
+        fill(mix(c2, c1, Math.sin(t * Math.PI * 2 * hz) * 0.5 + 0.5));
+        break;
+      case "alternate":
+        var left = phase < 0.5 ? c1 : c2, right = phase < 0.5 ? c2 : c1;
+        ctx.fillStyle = css(left); ctx.fillRect(0, 0, W / 2, H);
+        ctx.fillStyle = css(right); ctx.fillRect(W / 2, 0, W / 2, H);
+        break;
+      case "checker":
+        var size = 40, offset = (t * hz * size) % (size * 2);
+        for (var y = 0; y < H; y += size) {
+          for (var x = -size * 2; x < W; x += size) {
+            var even = ((Math.floor((x + offset) / size) + Math.floor(y / size)) % 2) === 0;
+            ctx.fillStyle = css(even ? c1 : c2);
+            ctx.fillRect(x + offset, y, size, size);
+          }
+        }
+        break;
+      default:
+        drawIdle(now);
+    }
+  }
+
+  function update() {
+    var now = performance.now();
+    if (!state || state.mode === "idle") drawIdle(now);
+    else drawFlag(now);
+    window.requestAnimationFrame(update);
+  }
+
+  window.requestAnimationFrame(update);
+</script>

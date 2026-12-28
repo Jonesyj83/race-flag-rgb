@@ -1,0 +1,104 @@
+<UserControl x:Class="RaceFlagRGB.SettingsControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:styles="clr-namespace:SimHub.Plugins.Styles;assembly=SimHub.Plugins">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,0,20">
+
+            <styles:SHSection Title="RACE FLAG RGB" ShowSeparator="True">
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                        Shows race flags from any SimHub game on your PC's RGB lighting.
+                    </TextBlock>
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Showing now:" Margin="0,2" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="CurrentFlagText" FontWeight="Bold" Margin="0,2" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Lighting app:" Margin="0,2" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="LightingAppCombo" Width="160" HorizontalAlignment="Left" Margin="0,4"
+                                  SelectionChanged="LightingApp_Changed" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Status:" Margin="0,2" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="OutputStatusText" TextWrapping="Wrap" Margin="0,2" />
+                    </Grid>
+                </StackPanel>
+            </styles:SHSection>
+
+            <styles:SHSection Title="TEST A FLAG" ShowSeparator="True">
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                        Click a flag to show it on your lights for a few seconds. No game needed.
+                    </TextBlock>
+                    <WrapPanel x:Name="TestButtons" />
+                    <styles:SHButtonSecondary HorizontalAlignment="Left" Margin="0,8,0,0" Click="StopTest_Click">Stop test</styles:SHButtonSecondary>
+                </StackPanel>
+            </styles:SHSection>
+
+            <styles:SHSection x:Name="SignalRgbSection" Title="SIGNALRGB" ShowSeparator="True">
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                        In SignalRGB, open Effects (Library) and choose "Race Flag Lights". Everything else, including
+                        your idle colour, is set on this page.
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal">
+                        <styles:SHButtonPrimary Click="InstallEffect_Click">Install or update the SignalRGB effect</styles:SHButtonPrimary>
+                    </StackPanel>
+                    <TextBlock x:Name="InstallResultText" TextWrapping="Wrap" Margin="0,6,0,0" />
+                </StackPanel>
+            </styles:SHSection>
+
+            <styles:SHSection x:Name="OpenRgbSection" Title="OPENRGB" ShowSeparator="True">
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                        In OpenRGB, open Settings, SDK Server and click Start Server. The plugin then drives every device
+                        OpenRGB controls. Close SignalRGB (or stop it controlling those devices) so the two don't fight.
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
+                        <TextBlock Text="Address:" VerticalAlignment="Center" Width="110" />
+                        <TextBox x:Name="OpenRgbHostBox" Width="140" />
+                        <TextBlock Text="Port:" VerticalAlignment="Center" Margin="12,0,6,0" />
+                        <TextBox x:Name="OpenRgbPortBox" Width="70" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <styles:SHButtonSecondary Click="OpenRgbApply_Click">Save and reconnect</styles:SHButtonSecondary>
+                    </StackPanel>
+                    <TextBlock x:Name="OpenRgbStatusText" TextWrapping="Wrap" Margin="0,6,0,0" />
+                </StackPanel>
+            </styles:SHSection>
+
+            <styles:SHSection Title="SETTINGS" ShowSeparator="True">
+                <StackPanel>
+                    <TextBlock x:Name="BrightnessLabel" Margin="0,4,0,0" />
+                    <Slider x:Name="BrightnessSlider" Minimum="10" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Width="320" HorizontalAlignment="Left" ValueChanged="Setting_Changed" />
+
+                    <CheckBox x:Name="LightsOffCheck" Margin="0,12,0,0" Checked="Check_Changed" Unchecked="Check_Changed"
+                              Content="Lights off while racing when there's no flag (idle colour only shows outside a race)" />
+
+                    <TextBlock Text="Idle look (no flag)" FontWeight="Bold" Margin="0,16,0,4" />
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                        <TextBlock Text="Colour:" VerticalAlignment="Center" Width="80" />
+                        <TextBox x:Name="IdleColorBox" Width="90" VerticalContentAlignment="Center"
+                                 LostFocus="IdleColorBox_Commit" KeyDown="IdleColorBox_KeyDown" />
+                        <Border x:Name="IdleSwatch" Width="22" Height="22" Margin="8,0,12,0" BorderBrush="Gray" BorderThickness="1" />
+                        <WrapPanel x:Name="IdlePresets" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="Style:" VerticalAlignment="Center" Width="80" />
+                        <ComboBox x:Name="IdleStyleCombo" Width="120" SelectionChanged="IdleStyle_Changed" />
+                    </StackPanel>
+                    <TextBlock x:Name="IdleSpeedLabel" Margin="0,8,0,0" />
+                    <Slider x:Name="IdleSpeedSlider" Minimum="1" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                            Width="320" HorizontalAlignment="Left" ValueChanged="IdleSpeed_Changed" />
+                </StackPanel>
+            </styles:SHSection>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

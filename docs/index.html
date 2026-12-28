@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Race Flag RGB: race flags on your PC's RGB lighting</title>
+  <meta name="description" content="A free SimHub plugin that shows race flags (yellow, blue, green, chequered and more) on your PC case lighting through SignalRGB or OpenRGB. Works with any game SimHub supports.">
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --panel: #161a20;
+      --line: #262c35;
+      --text: #e8ebef;
+      --muted: #9aa3ae;
+      --accent: #ffd000;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    a { color: var(--accent); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+    /* Top strip that cycles through the flags, like the case would */
+    .strip { height: 6px; background: #ffd000; animation: flags 12s steps(1) infinite; }
+    @keyframes flags {
+      0% { background: #00ff00; } 16% { background: #ffd000; } 33% { background: #0050ff; }
+      50% { background: #ffffff; } 66% { background: #ff0000; }
+      83% { background: repeating-linear-gradient(90deg, #fff 0 12px, #000 12px 24px); }
+    }
+
+    header.hero { padding: 72px 0 48px; }
+    .eyebrow { color: var(--muted); letter-spacing: .12em; text-transform: uppercase; font-size: 13px; margin: 0 0 12px; }
+    h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.08; margin: 0 0 18px; }
+    h1 span { color: var(--accent); }
+    .lede { font-size: 19px; color: #c9cfd6; max-width: 640px; margin: 0 0 28px; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-block; padding: 12px 20px; border-radius: 8px; font-weight: 600; text-decoration: none;
+      border: 1px solid var(--line); color: var(--text); background: var(--panel);
+    }
+    .btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+
+    section { padding: 48px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 26px; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 28px; }
+
+    /* Flag cards */
+    .flags { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+    .flag { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    .swatch { height: 70px; }
+    .flag p { margin: 0; padding: 10px 12px 12px; font-size: 14px; }
+    .flag b { display: block; font-size: 15px; }
+    .flag small { color: var(--muted); }
+
+    .solid-green { background: #00ff00; }
+    .solid-white { background: #ffffff; }
+    .flash-yellow { animation: flash-y 0.5s steps(1) infinite; }
+    @keyframes flash-y { 0% { background: #ffd000; } 50% { background: #000; } }
+    .flash-fcy { animation: flash-y 1s steps(1) infinite; }
+    .pulse-blue { animation: pulse-b 0.67s ease-in-out infinite alternate; }
+    @keyframes pulse-b { from { background: #000010; } to { background: #0050ff; } }
+    .pulse-black { animation: pulse-k 1s ease-in-out infinite alternate; }
+    @keyframes pulse-k { from { background: #000; } to { background: #fff; } }
+    .pulse-orange { animation: pulse-o 0.5s ease-in-out infinite alternate; }
+    @keyframes pulse-o { from { background: #000; } to { background: #ff6a00; } }
+    .flash-red { animation: flash-r 1s steps(1) infinite; }
+    @keyframes flash-r { 0% { background: #ff0000; } 50% { background: #200000; } }
+    .debris { animation: debris 0.5s steps(1) infinite; }
+    @keyframes debris {
+      0% { background: linear-gradient(90deg, #ffd000 50%, #ff0000 50%); }
+      50% { background: linear-gradient(90deg, #ff0000 50%, #ffd000 50%); }
+    }
+    .checker {
+      background: repeating-conic-gradient(#fff 0 25%, #000 0 50%) 0 0 / 28px 28px;
+      animation: checker 1s linear infinite;
+    }
+    @keyframes checker { to { background-position: 28px 0; } }
+    .pulse-onelap { animation: pulse-g 0.62s ease-in-out infinite alternate; }
+    @keyframes pulse-g { from { background: #000; } to { background: #00ff00; } }
+    .off { background: #000; outline: 1px dashed #333; outline-offset: -8px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .strip, .swatch { animation: none !important; }
+    }
+
+    /* Feature and step grids */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+    .card h3 { margin: 0 0 6px; font-size: 18px; }
+    .card p { margin: 0; color: #c9cfd6; }
+    ol.steps { padding-left: 20px; margin: 0; }
+    ol.steps li { margin: 0 0 12px; }
+    code { background: #1f242c; padding: 2px 6px; border-radius: 5px; font-size: 14px; }
+    .note { color: var(--muted); font-size: 14px; }
+    ul.roadmap { padding-left: 20px; margin: 0; columns: 2; column-gap: 32px; }
+    @media (max-width: 600px) { ul.roadmap { columns: 1; } }
+
+    footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="strip" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Free SimHub plugin</p>
+      <h1>See the <span>flags</span> on your whole rig.</h1>
+      <p class="lede">
+        Race Flag RGB turns your PC case lighting into a flag marshal. Yellow, blue, green, chequered and more,
+        straight from SimHub, in any game SimHub supports. Lights stay dark while you race, so they only grab your
+        attention when it matters.
+      </p>
+      <div class="buttons">
+        <a class="btn primary" href="#install">Get started</a>
+        <a class="btn" href="#flags">See the flags</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="flags">
+    <div class="wrap">
+      <h2>Every flag, at a glance</h2>
+      <p class="sub">When several flags are out, the most important one wins: red, black, chequered, yellows, then blue.</p>
+      <div class="flags">
+        <div class="flag"><div class="swatch solid-green"></div><p><b>Green</b><small>Stays lit until the next flag</small></p></div>
+        <div class="flag"><div class="swatch flash-yellow"></div><p><b>Yellow</b><small>Fast yellow flash</small></p></div>
+        <div class="flag"><div class="swatch flash-fcy"></div><p><b>Full course yellow</b><small>Slow yellow flash</small></p></div>
+        <div class="flag"><div class="swatch pulse-blue"></div><p><b>Blue</b><small>Blue pulse, someone's lapping you</small></p></div>
+        <div class="flag"><div class="swatch solid-white"></div><p><b>White</b><small>Last lap or slow car (varies by sim)</small></p></div>
+        <div class="flag"><div class="swatch checker"></div><p><b>Chequered</b><small>Moving chequers until you leave</small></p></div>
+        <div class="flag"><div class="swatch pulse-black"></div><p><b>Black</b><small>Dark with a slow white pulse</small></p></div>
+        <div class="flag"><div class="swatch flash-red"></div><p><b>Red</b><small>Red flash, session stopped</small></p></div>
+        <div class="flag"><div class="swatch pulse-orange"></div><p><b>Meatball</b><small>Orange pulse, damage</small></p></div>
+        <div class="flag"><div class="swatch debris"></div><p><b>Debris</b><small>Yellow and red, swapping sides</small></p></div>
+        <div class="flag"><div class="swatch pulse-onelap"></div><p><b>One lap to green</b><small>Green pulse</small></p></div>
+        <div class="flag"><div class="swatch off"></div><p><b>No flag</b><small>Dark while racing, your colour otherwise</small></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">SimHub already reads the flags from your game. Race Flag RGB passes them to your lighting app.</p>
+      <div class="grid">
+        <div class="card"><h3>Any sim SimHub supports</h3><p>iRacing, ACC, AC EVO, Assetto Corsa, AMS2, LMU, rFactor 2 and more. If SimHub sees the flag, your case shows it.</p></div>
+        <div class="card"><h3>SignalRGB, free version</h3><p>Installs a "Race Flag Lights" effect into SignalRGB for you. No SignalRGB Pro needed.</p></div>
+        <div class="card"><h3>OpenRGB</h3><p>Prefer open source? Pick OpenRGB as your lighting app and it drives every device OpenRGB controls through its SDK server.</p></div>
+        <div class="card"><h3>Test without a game</h3><p>Test buttons for every flag on the plugin's SimHub page, plus SimHub actions you can map to a button box or Stream Deck.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install</h2>
+      <p class="sub">Takes about two minutes.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>1. The plugin</h3>
+          <ol class="steps">
+            <li>Download <code>RaceFlagRGB.dll</code> from the <a href="https://github.com/Jonesyj83/race-flag-rgb/releases">releases page</a>.</li>
+            <li>Exit SimHub, then copy the file into your SimHub folder (usually <code>C:\Program Files (x86)\SimHub</code>).</li>
+            <li>Start SimHub and say yes when it asks to enable <b>Race Flag RGB</b>.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>2a. SignalRGB</h3>
+          <ol class="steps">
+            <li>The plugin adds the effect for you.</li>
+            <li>In SignalRGB, pick <b>Race Flag Lights</b> from your effects and set your idle colour there.</li>
+            <li>In SimHub, open <b>Race Flag RGB</b> and click a test flag.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>2b. OpenRGB</h3>
+          <ol class="steps">
+            <li>In OpenRGB, open <b>Settings, SDK Server</b> and click <b>Start Server</b>.</li>
+            <li>In SimHub's <b>Race Flag RGB</b> page, set <b>Lighting app</b> to <b>OpenRGB</b>.</li>
+            <li>Close SignalRGB if you have it, so the two don't fight over your devices.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="note">If your SignalRGB lights ever go dark, select another effect and then Race Flag Lights again.</p>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <div class="wrap">
+      <h2>Coming next</h2>
+      <p class="sub">Ideas welcome: open an issue on GitHub.</p>
+      <ul class="roadmap">
+        <li>Choose your own colour for each flag</li>
+        <li>WLED, Philips Hue, Corsair iCUE and Razer Chroma</li>
+        <li>Pit limiter and pit lane lights</li>
+        <li>Shift lights across the case</li>
+        <li>Start light sequence</li>
+        <li>Damage and fuel warnings</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      Race Flag RGB is a free, independent project. It isn't made by or affiliated with SimHub, SignalRGB (WhirlwindFX)
+      or OpenRGB. Flag data quality depends on what each game reports to SimHub.
+    </div>
+  </footer>
+</body>
+</html>
