@@ -5,6 +5,7 @@ using System.Windows.Media;
 using GameReaderCommon;
 using RaceFlagRGB.Core;
 using RaceFlagRGB.Outputs;
+using RaceFlagRGB.Updates;
 using SimHub.Plugins;
 
 namespace RaceFlagRGB
@@ -29,6 +30,11 @@ namespace RaceFlagRGB
         public RaceFlagRgbSettings Settings { get; private set; }
         public SignalRgbOutput SignalRgb { get; private set; }
         public OpenRgbOutput OpenRgb { get; private set; }
+        public UpdateChecker Updates { get; } = new UpdateChecker();
+        private System.Threading.Timer _updateTimer;
+
+        /// <summary>This plugin's DLL in SimHub's folder.</summary>
+        public static string PluginDllPath => typeof(RaceFlagRgbPlugin).Assembly.Location;
         public IReadOnlyList<IRgbOutput> Outputs => _outputs;
 
         public PluginManager PluginManager { get; set; }
@@ -50,11 +56,18 @@ namespace RaceFlagRGB
             _outputs.Add(OpenRgb);
             StartChosenOutput();
 
+            // Updates: tidy up after a previous update, then check a little after startup and every 12 hours.
+            UpdateChecker.CleanUpAfterUpdate(PluginDllPath);
+            _updateTimer = new System.Threading.Timer(_ => AutoCheckForUpdates(), null,
+                TimeSpan.FromSeconds(15), TimeSpan.FromHours(12));
+
             // Properties other SimHub features (dashboards, LED profiles) can use.
             this.AttachDelegate("CurrentFlag", () => CurrentState().Flag.ToString());
             this.AttachDelegate("IsTest", () => CurrentState().IsTest);
             this.AttachDelegate("SignalRgbConnected", () => SignalRgb.IsConnected);
             this.AttachDelegate("OpenRgbConnected", () => OpenRgb.IsConnected);
+            this.AttachDelegate("UpdateAvailable", () => Updates.UpdateAvailable);
+            this.AttachDelegate("Version", () => UpdateChecker.CurrentVersion.ToString(3));
 
             // Actions you can map to a button box or Stream Deck in SimHub's Controls and events.
             foreach (var flag in TestableFlags)
@@ -86,6 +99,7 @@ namespace RaceFlagRGB
 
         public void End(PluginManager pluginManager)
         {
+            _updateTimer?.Dispose();
             _engine.StopTest();
             foreach (var o in _outputs) o.Stop();
             this.SaveCommonSettings("GeneralSettings", Settings);
@@ -108,6 +122,21 @@ namespace RaceFlagRGB
                 state.IdleSpeed = idle.Speed;
             }
             return state;
+        }
+
+        private async void AutoCheckForUpdates()
+        {
+            if (Settings == null || !Settings.CheckForUpdates) return;
+            try
+            {
+                await Updates.CheckAsync();
+                if (Updates.UpdateAvailable)
+                    SimHub.Logging.Current.Info($"RaceFlagRGB: update available, {Updates.LatestTag}");
+            }
+            catch (Exception ex)
+            {
+                SimHub.Logging.Current.Info("RaceFlagRGB: update check failed: " + ex.Message);
+            }
         }
 
         public void StartTest(FlagKind flag) =>

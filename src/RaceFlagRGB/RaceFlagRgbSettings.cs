@@ -16,6 +16,9 @@ namespace RaceFlagRGB
         /// <summary>Lights off while racing with no flag out. Otherwise the idle colour shows.</summary>
         public bool LightsOffWhileRacing = true;
 
+        /// <summary>Check GitHub for a newer version when SimHub starts and every 12 hours.</summary>
+        public bool CheckForUpdates = true;
+
         // ---- Idle look (no flag, outside a race), shared by every lighting app ----
         public string IdleColor = "#00BBFF";
         /// <summary>Solid, Breathing or Off.</summary>

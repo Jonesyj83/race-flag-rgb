@@ -40,6 +40,8 @@ namespace RaceFlagRGB
             _loading = true;
             BrightnessSlider.Value = _plugin.Settings.Brightness;
             LightsOffCheck.IsChecked = _plugin.Settings.LightsOffWhileRacing;
+            AutoUpdateCheck.IsChecked = _plugin.Settings.CheckForUpdates;
+            VersionText.Text = "Installed version: v" + RaceFlagRGB.Updates.UpdateChecker.CurrentVersion.ToString(3);
             foreach (var app in LightingApps.All) LightingAppCombo.Items.Add(app);
             LightingAppCombo.SelectedItem = Array.IndexOf(LightingApps.All, _plugin.Settings.LightingApp) >= 0
                 ? _plugin.Settings.LightingApp : LightingApps.SignalRgb;
@@ -83,6 +85,7 @@ namespace RaceFlagRGB
             OutputStatusText.Text = _plugin.Settings.LightingApp == LightingApps.OpenRgb
                 ? _plugin.OpenRgb?.Status ?? "" : _plugin.SignalRgb?.Status ?? "";
             OpenRgbStatusText.Text = _plugin.OpenRgb == null ? "" : "Status: " + _plugin.OpenRgb.Status;
+            RefreshUpdateInfo();
         }
 
         private void StopTest_Click(object sender, RoutedEventArgs e) => _plugin?.StopTest();
@@ -179,10 +182,55 @@ namespace RaceFlagRGB
             catch { IdleSwatch.Background = Brushes.Transparent; }
         }
 
+        private void RefreshUpdateInfo()
+        {
+            var u = _plugin.Updates;
+            var when = u.LastCheckedUtc.HasValue ? $"  (checked {u.LastCheckedUtc.Value.ToLocalTime():HH:mm})" : "";
+            UpdateStatusText.Text = u.Status + when;
+
+            bool show = u.UpdateAvailable;
+            UpdateBanner.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            if (!show) return;
+            UpdateBannerTitle.Text = u.InstalledPendingRestart
+                ? $"Race Flag RGB {u.LatestTag} is installed. Restart SimHub to start using it."
+                : $"Race Flag RGB {u.LatestTag} is available (you have v{RaceFlagRGB.Updates.UpdateChecker.CurrentVersion.ToString(3)}).";
+            UpdateBannerNotes.Text = u.InstalledPendingRestart ? "" : (u.ReleaseNotes ?? "");
+            UpdateBannerNotes.Visibility = string.IsNullOrEmpty(UpdateBannerNotes.Text) ? Visibility.Collapsed : Visibility.Visible;
+            InstallUpdateButton.Visibility = u.CanInstall ? Visibility.Visible : Visibility.Collapsed;
+            InstallUpdateButton.IsEnabled = !u.IsInstalling;
+            InstallUpdateButton.Content = u.IsInstalling ? "Installing..." : "Install update";
+        }
+
+        private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+        {
+            if (_plugin == null) return;
+            await _plugin.Updates.CheckAsync();
+            RefreshUpdateInfo();
+        }
+
+        private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
+        {
+            if (_plugin == null) return;
+            var msg = await _plugin.Updates.InstallAsync(RaceFlagRgbPlugin.PluginDllPath);
+            RefreshUpdateInfo();
+            SimHub.Logging.Current.Info("RaceFlagRGB: " + msg);
+        }
+
+        private void OpenReleasePage_Click(object sender, RoutedEventArgs e)
+        {
+            var url = _plugin?.Updates.ReleaseUrl ?? RaceFlagRGB.Updates.UpdateChecker.ReleasesPage;
+            // Only ever open this project's GitHub pages.
+            if (!url.StartsWith("https://github.com/" + RaceFlagRGB.Updates.UpdateChecker.Owner + "/", StringComparison.OrdinalIgnoreCase))
+                url = RaceFlagRGB.Updates.UpdateChecker.ReleasesPage;
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch { }
+        }
+
         private void Check_Changed(object sender, RoutedEventArgs e)
         {
             if (_loading || _plugin == null || LightsOffCheck == null) return;
             _plugin.Settings.LightsOffWhileRacing = LightsOffCheck.IsChecked == true;
+            _plugin.Settings.CheckForUpdates = AutoUpdateCheck.IsChecked == true;
             _plugin.SaveSettings();
             UpdateLabels();
         }

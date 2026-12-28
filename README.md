@@ -52,6 +52,14 @@ SimHub will ask to enable the new plugin the first time.
    time, so SignalRGB and OpenRGB never fight over the same devices.
 4. Drive. The SimHub page shows what's on and each output's status.
 
+**Updates:** the plugin checks this repo's GitHub releases when SimHub starts and every 12 hours (you can
+switch that off). When there's a newer version, a banner at the top of its SimHub page offers **Install update**:
+it downloads the release's `RaceFlagRGB.dll`, checks it against GitHub's SHA-256 and its version number, and
+swaps it in; restart SimHub to finish. If SimHub isn't running as administrator, use the download link instead.
+
+To publish an update: bump `<Version>` in `RaceFlagRGB.csproj`, build, and create a GitHub release tagged
+`vX.Y.Z` with `RaceFlagRGB.dll` attached (that exact file name).
+
 The plugin also adds SimHub properties (`RaceFlagRgbPlugin.CurrentFlag`) and actions (`TestYellow`, `StopTest`, ...)
 that you can map to a button box or Stream Deck.
 

@@ -30,6 +30,12 @@
     <Reference Include="MahApps.Metro"><HintPath>$(SimHubPath)MahApps.Metro.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="WoteverCommon"><HintPath>$(SimHubPath)WoteverCommon.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="WoteverLocalization"><HintPath>$(SimHubPath)WoteverLocalization.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(SimHubPath)Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- .NET Framework parts used by the update checker. -->
+  <ItemGroup>
+    <Reference Include="System.Net.Http" />
   </ItemGroup>
 
   <!-- The SignalRGB effect ships inside the DLL so the plugin can install it for the user. -->
