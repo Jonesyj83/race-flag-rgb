@@ -5,6 +5,8 @@ chequered, meatball, debris, full course yellow and one lap to green, from any g
 
 Project page: https://jonesyj83.github.io/race-flag-rgb · Licence: MIT
 
+<a href="https://buymeacoffee.com/jonesy"><img src="docs/support.svg" alt="Buy me a beer" height="46"></a>
+
 ## How it works
 
 ```
@@ -62,6 +64,11 @@ To publish an update: bump `<Version>` in `RaceFlagRGB.csproj`, build, and creat
 
 The plugin also adds SimHub properties (`RaceFlagRgbPlugin.CurrentFlag`) and actions (`TestYellow`, `StopTest`, ...)
 that you can map to a button box or Stream Deck.
+
+## Support
+
+Race Flag RGB is free. If it's useful to you, [buy me a beer](https://buymeacoffee.com/jonesy). No obligation,
+and nothing in the plugin is locked behind it.
 
 ## Roadmap
 

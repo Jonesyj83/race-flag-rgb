@@ -122,6 +122,12 @@
                         <Border Width="8" />
                         <styles:SHButtonSecondary Width="170" Click="OpenReleasePage_Click">Releases on GitHub</styles:SHButtonSecondary>
                     </StackPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,12,0,6">
+                        Race Flag RGB is free. If it's useful to you, a beer is always appreciated.
+                    </TextBlock>
+                    <Button HorizontalAlignment="Left" Cursor="Hand" Click="BuyMeABeer_Click" ToolTip="buymeacoffee.com/jonesy"
+                            Background="#FFC107" Foreground="#0E1116" BorderBrush="#0E1116" BorderThickness="2"
+                            FontWeight="Bold" Padding="18,6" Content="BUY ME A BEER" />
                     <CheckBox x:Name="AutoUpdateCheck" Margin="0,10,0,0" Checked="Check_Changed" Unchecked="Check_Changed"
                               Content="Check for updates automatically (when SimHub starts and every 12 hours)" />
                 </StackPanel>

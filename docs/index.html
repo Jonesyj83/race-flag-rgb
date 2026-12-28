@@ -101,6 +101,10 @@
     ul.roadmap { padding-left: 20px; margin: 0; columns: 2; column-gap: 32px; }
     @media (max-width: 600px) { ul.roadmap { columns: 1; } }
 
+    .support { text-align: center; }
+    .support img { height: 56px; transition: transform .15s; }
+    .support a:hover img { transform: scale(1.04); }
+
     footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--muted); font-size: 14px; }
   </style>
 </head>
@@ -119,6 +123,7 @@
       <div class="buttons">
         <a class="btn primary" href="#install">Get started</a>
         <a class="btn" href="#flags">See the flags</a>
+        <a class="btn" href="https://github.com/Jonesyj83/race-flag-rgb">GitHub</a>
       </div>
     </div>
   </header>
@@ -204,6 +209,15 @@
         <li>Start light sequence</li>
         <li>Damage and fuel warnings</li>
       </ul>
+    </div>
+  </section>
+
+  <section id="support" class="support">
+    <div class="wrap">
+      <h2>Enjoying it?</h2>
+      <p class="sub">Race Flag RGB is free. If it's useful to you, a beer is always appreciated. No obligation,
+        and nothing is locked behind it.</p>
+      <a href="https://buymeacoffee.com/jonesy"><img src="support.svg" alt="Buy me a beer"></a>
     </div>
   </section>
 

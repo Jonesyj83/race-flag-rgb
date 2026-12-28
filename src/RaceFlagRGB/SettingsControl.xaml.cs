@@ -216,6 +216,12 @@ namespace RaceFlagRGB
             SimHub.Logging.Current.Info("RaceFlagRGB: " + msg);
         }
 
+        private void BuyMeABeer_Click(object sender, RoutedEventArgs e)
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://buymeacoffee.com/jonesy") { UseShellExecute = true }); }
+            catch { }
+        }
+
         private void OpenReleasePage_Click(object sender, RoutedEventArgs e)
         {
             var url = _plugin?.Updates.ReleaseUrl ?? RaceFlagRGB.Updates.UpdateChecker.ReleasesPage;
